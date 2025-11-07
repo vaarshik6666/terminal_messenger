@@ -1,6 +1,3 @@
-// --------------------
-// Hacker Terminal Messenger Client
-// --------------------
 
 const myIdSpan = document.getElementById('my-id');
 const peerIdInput = document.getElementById('peer-id-input');
@@ -19,10 +16,9 @@ const disconnectBtn = document.getElementById('disconnect-btn');
 let ws;
 let myId = null;
 let peerId = null;
-let myKeys = null; // { publicKey, privateKey }
-let sharedSecret = null; // CryptoKey for AES-GCM encryption
+let myKeys = null;
+let sharedSecret = null;
 
-// Connect on page load
 function setupWebSocket() {
   ws = new WebSocket('ws://localhost:8080');
 
@@ -79,7 +75,6 @@ function setupWebSocket() {
 }
 setupWebSocket();
 
-// Show/hide modal for incoming requests
 function showRequestModal(fromId) {
   requesterIdSpan.textContent = fromId;
   requestModal.classList.remove('hidden');
@@ -89,7 +84,6 @@ function hideRequestModal() {
   requestModal.classList.add('hidden');
 }
 
-// Add message lines in chat display
 function addMessage(msg) {
   const div = document.createElement('div');
   div.textContent = msg;
@@ -97,7 +91,6 @@ function addMessage(msg) {
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-// Transition UI to chat screen
 function enterChat() {
   connectScreen.classList.add('hidden');
   chatScreen.classList.remove('hidden');
@@ -105,10 +98,6 @@ function enterChat() {
   messageInput.disabled = false;
   messagesDiv.innerHTML = "";
 }
-
-// ----------------
-// Button handlers
-// ----------------
 
 connectBtn.onclick = () => {
   const targetId = peerIdInput.value.trim();
@@ -124,7 +113,6 @@ acceptBtn.onclick = async () => {
   hideRequestModal();
   ws.send(JSON.stringify({ type: "accept_chat", targetId: fromId }));
 
-  // Generate keys immediately upon acceptance
   myKeys = await generateKeys();
   const pubKeyRaw = await exportPublicKey(myKeys.publicKey);
 
@@ -163,10 +151,6 @@ disconnectBtn.onclick = () => {
   location.reload();
 };
 
-// --------------------
-// Cryptography helpers
-// --------------------
-
 async function generateKeys() {
   return await crypto.subtle.generateKey(
     { name: "ECDH", namedCurve: "P-256" },
@@ -176,7 +160,6 @@ async function generateKeys() {
 }
 
 async function exportPublicKey(publicKey) {
-  // Export ECDH public key as raw ArrayBuffer, then to Base64 for transmission
   const raw = await crypto.subtle.exportKey("raw", publicKey);
   return arrayBufferToBase64(raw);
 }
@@ -203,10 +186,6 @@ async function deriveSharedSecret(privateKey, peerPublicKeyB64) {
   );
 }
 
-/**
- * Starts key exchange as the initiator after receiving acceptance.
- * Generates key pair and sends public key to peer.
- */
 async function startKeyExchange() {
   myKeys = await generateKeys();
   const pubKeyRaw = await exportPublicKey(myKeys.publicKey);
@@ -224,10 +203,8 @@ async function startKeyExchange() {
  */
 async function handleKeyExchange(peerPublicKeyB64) {
   if (!myKeys) {
-    // If this client didn't initiate, generate keys now
     myKeys = await generateKeys();
     const pubKeyRaw = await exportPublicKey(myKeys.publicKey);
-    // Send our public key back to peer
     ws.send(JSON.stringify({
       type: "key_exchange",
       targetId: peerId,
@@ -281,7 +258,6 @@ async function decryptMessage(secretKey, encrypted) {
   }
 }
 
-// --- Helpers for Base64 <-> ArrayBuffer conversion ---
 
 function arrayBufferToBase64(buffer) {
   const bytes = new Uint8Array(buffer);
