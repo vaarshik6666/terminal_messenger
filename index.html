@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hacker Terminal Messenger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="scanlines"></div>
+
+  <div id="app">
+    <!-- Connect Screen -->
+    <div id="connect-screen">
+      <h2>YOUR SECRET NUMBER: <span id="my-id">------</span></h2>
+      <input
+        id="peer-id-input"
+        type="text"
+        maxlength="6"
+        placeholder="Enter peer secret number"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="connect-btn">CONNECT</button>
+    </div>
+
+    <!-- Incoming Request Modal -->
+    <div id="request-modal" class="modal hidden">
+      <div class="modal-content">
+        <p>
+          Incoming connection from <span id="requester-id"></span>
+        </p>
+        <button id="accept-btn">ACCEPT</button>
+        <button id="decline-btn">DECLINE</button>
+      </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="chat-screen" class="hidden">
+      <div id="messages"></div>
+      <div id="input-row">
+        <input
+          id="message-input"
+          type="text"
+          placeholder="Type your message..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="send-btn">SEND</button>
+        <button id="disconnect-btn">DISCONNECT & ERASE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="client.js"></script>
+</body>
+</html>

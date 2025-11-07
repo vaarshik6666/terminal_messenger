@@ -1,0 +1,13 @@
+{
+    "name": "hackermsg",
+    "version": "1.0.0",
+    "description": "Anonymous, Ephemeral, E2EE Hacker Terminal Messenger",
+    "main": "server.js",
+    "scripts": {
+      "start": "node server.js"
+    },
+    "dependencies": {
+      "ws": "^8.8.1"
+    }
+  }
+  
